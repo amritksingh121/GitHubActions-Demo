@@ -3,8 +3,7 @@ name: TWS CI Workflow
 on:
     push:
         branches: [main]
-        paths:
-            - 'backend/**'        # only trigger when backend code changes
+# remove paths filter entirely
 
 jobs:
     build-and-push:
