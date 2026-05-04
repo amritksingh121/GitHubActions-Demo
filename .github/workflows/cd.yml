@@ -1,0 +1,26 @@
+name: TWS CD Workflow
+
+on:
+    workflow_run:
+        workflows: ["TWS CI Workflow"]
+        types: [completed]          # triggers only when CI finishes
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest      # runner — only used to hold SSH session
+        if: ${{ github.event.workflow_run.conclusion == 'success' }}  # only deploy if CI passed
+        steps:
+            - name: Execute remote SSH commands
+              uses: appleboy/ssh-action@v1
+              with:
+                  host: ${{ secrets.HOST }}           # EC2 public IP
+                  username: ${{ secrets.EC2_USER }}   # e.g. ubuntu
+                  key: ${{ secrets.EC2_SSH_KEY }}     # contents of .pem file
+                  script: |
+                    if [ ! -d ~/GitHubActions-Demo ]; then
+                        git clone https://github.com/amritksingh121/GitHubActions-Demo.git  # first time only
+                    fi
+                    cd ~/GitHubActions-Demo
+                    git pull origin main                          # fetch latest code + docker-compose.yml
+                    docker compose pull                           # pull latest backend image from DockerHub
+                    docker compose down && docker compose up -d  # restart all containers with new image
