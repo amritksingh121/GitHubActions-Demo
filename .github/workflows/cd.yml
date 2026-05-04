@@ -23,4 +23,4 @@ jobs:
                     cd ~/GitHubActions-Demo
                     git pull origin main                          # fetch latest code + docker-compose.yml
                     docker compose pull                           # pull latest backend image from DockerHub
-                    docker compose down && docker compose up -d  # restart all containers with new image
+                    docker compose down -v && docker compose up -d  # restart all containers with new image
